@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="128" fill="#050507"/>
+  <defs>
+    <radialGradient id="orbBg" cx="35%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#271838"/>
+      <stop offset="55%" stop-color="#0E0E15"/>
+      <stop offset="100%" stop-color="#050507"/>
+    </radialGradient>
+    <linearGradient id="nGrad" x1="150" y1="140" x2="362" y2="372" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A855F7"/>
+      <stop offset="50%" stop-color="#EC4899"/>
+      <stop offset="100%" stop-color="#F5D08A"/>
+    </linearGradient>
+    <linearGradient id="rimGrad" x1="90" y1="70" x2="420" y2="440" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="rgba(245,208,138,0.45)"/>
+      <stop offset="50%" stop-color="rgba(168,85,247,0.28)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0.06)"/>
+    </linearGradient>
+  </defs>
+  <circle cx="256" cy="256" r="196" fill="url(#orbBg)" stroke="url(#rimGrad)" stroke-width="4"/>
+  <path d="M174 344V168C174 156 188 150 197 159L316 286V168C316 158 324 150 334 150C344 150 352 158 352 168V344C352 356 338 362 329 353L210 226V344C210 354 202 362 192 362C182 362 174 354 174 344Z" fill="url(#nGrad)"/>
+</svg>

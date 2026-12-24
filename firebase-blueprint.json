@@ -1,0 +1,373 @@
+{
+  "entities": {
+    "UserPublic": {
+      "title": "UserPublic",
+      "description": "Public Nylora profile with zero private PII (raw sign-in email lives in private/info).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "handle": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "publicEmail": { "type": "string", "maxLength": 80 },
+        "avatar": { "type": "string", "maxLength": 2048 },
+        "bio": { "type": "string", "maxLength": 300 },
+        "statusNote": { "type": "string", "maxLength": 120 },
+        "verified": { "type": "boolean" },
+        "showLastSeen": { "type": "boolean" },
+        "online": { "type": "boolean" },
+        "isBanned": { "type": "boolean" },
+        "isSuspended": { "type": "boolean" },
+        "suspendedUntilMs": { "type": "number" },
+        "dataAllowanceMB": { "type": "number" },
+        "dataRemainingMB": { "type": "number" },
+        "adminNotice": { "type": "string", "maxLength": 400 },
+        "lastSeen": { "type": "string", "format": "date-time" },
+        "creationsCount": { "type": "number" },
+        "followersCount": { "type": "number" },
+        "spacesCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "handle"]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Strictly isolated PII & private account preferences readable only by the owner or verified founder admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "provider": { "type": "string", "enum": ["google", "gmail", "email"] },
+        "theme": { "type": "string", "enum": ["dark", "light"] },
+        "notificationsEnabled": { "type": "boolean" },
+        "blockedHandles": { "type": "array", "description": "Bounded max 100 blocked handles" },
+        "mutedHandles": { "type": "array", "description": "Bounded max 100 muted handles" },
+        "followedHandles": { "type": "array", "description": "Bounded max 200 followed handles" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "provider"]
+    },
+    "Chat": {
+      "title": "Chat",
+      "description": "Real-time direct, group, or channel conversation document.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "handle": { "type": "string", "maxLength": 40 },
+        "avatar": { "type": "string", "maxLength": 2048 },
+        "isGroup": { "type": "boolean" },
+        "isChannel": { "type": "boolean" },
+        "participantIds": { "type": "array", "description": "Bounded max 50 participant UIDs" },
+        "typingUserIds": { "type": "array", "description": "Bounded max 10 currently typing UIDs" },
+        "lastMessageText": { "type": "string", "maxLength": 280 },
+        "lastActive": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "participantIds"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Single message inside a chat thread.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "maxLength": 80 },
+        "text": { "type": "string", "maxLength": 4000 },
+        "imageUrl": { "type": "string", "maxLength": 2048 },
+        "timestamp": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["sent", "delivered", "read"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "senderName", "text", "timestamp"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Feed Reel, image, or carousel creation.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "maxLength": 80 },
+        "authorHandle": { "type": "string", "maxLength": 40 },
+        "authorAvatar": { "type": "string", "maxLength": 2048 },
+        "verified": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "archived": { "type": "boolean" },
+        "category": { "type": "string", "enum": ["following", "reels", "remixes"] },
+        "type": { "type": "string", "enum": ["reel", "carousel", "image"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "promptUsed": { "type": "string", "maxLength": 600 },
+        "mediaUrl": { "type": "string", "maxLength": 2048 },
+        "mediaType": { "type": "string", "enum": ["image", "video"] },
+        "likesCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "authorHandle", "title", "mediaUrl", "type", "category"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Comment on a Feed post.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "maxLength": 80 },
+        "authorHandle": { "type": "string", "maxLength": 40 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "text"]
+    },
+    "Status": {
+      "title": "Status",
+      "description": "Timed Status update with auto-expiry (15m to 7d).",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "maxLength": 80 },
+        "authorHandle": { "type": "string", "maxLength": 40 },
+        "avatar": { "type": "string", "maxLength": 2048 },
+        "mediaType": { "type": "string", "enum": ["image", "video", "text"] },
+        "mediaUrl": { "type": "string", "maxLength": 2048 },
+        "caption": { "type": "string", "maxLength": 500 },
+        "gradient": { "type": "string", "maxLength": 200 },
+        "textColor": { "type": "string", "maxLength": 32 },
+        "transparentBg": { "type": "boolean" },
+        "durationMinutes": { "type": "number" },
+        "expiresAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "mediaType", "expiresAtMs"]
+    },
+    "Space": {
+      "title": "Space",
+      "description": "Live audio/visual Space room.",
+      "type": "object",
+      "properties": {
+        "hostId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "topic": { "type": "string", "maxLength": 400 },
+        "activityType": { "type": "string", "enum": ["Stage", "Watch Party", "Jam", "Screen Share", "AI Studio"] },
+        "visibility": { "type": "string", "enum": ["public", "friends", "channel"] },
+        "stageImage": { "type": "string", "maxLength": 2048 },
+        "featured": { "type": "boolean" },
+        "archived": { "type": "boolean" },
+        "listenersCount": { "type": "number" },
+        "followersCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hostId", "title", "activityType", "visibility"]
+    },
+    "CallSession": {
+      "title": "CallSession",
+      "description": "WebRTC peer-to-peer call signaling document.",
+      "type": "object",
+      "properties": {
+        "callerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "calleeId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "callerName": { "type": "string", "maxLength": 80 },
+        "callerAvatar": { "type": "string", "maxLength": 2048 },
+        "callType": { "type": "string", "enum": ["voice", "video"] },
+        "status": { "type": "string", "enum": ["ringing", "answered", "ended", "declined"] },
+        "offer": { "type": "string", "maxLength": 16000 },
+        "answer": { "type": "string", "maxLength": 16000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["callerId", "calleeId", "callType", "status"]
+    },
+    "CallCandidate": {
+      "title": "CallCandidate",
+      "description": "ICE candidate for a WebRTC call session.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "candidate": { "type": "string", "maxLength": 4000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "candidate"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "User safety report submitted for moderation; triaged exclusively by founder admin.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterName": { "type": "string", "maxLength": 80 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "targetHandle": { "type": "string", "maxLength": 80 },
+        "targetType": { "type": "string", "enum": ["user", "post", "comment", "space", "channel", "status", "chat"] },
+        "reason": { "type": "string", "maxLength": 300 },
+        "contentPreview": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["open", "dismissed", "actioned"] },
+        "resolutionNote": { "type": "string", "maxLength": 300 },
+        "resolvedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "targetHandle", "targetType", "reason"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable founder admin security & moderation audit trail.",
+      "type": "object",
+      "properties": {
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "action": { "type": "string", "maxLength": 120 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorEmail", "action"]
+    },
+    "SystemConfig": {
+      "title": "SystemConfig",
+      "description": "Global live platform switches managed by founder admin.",
+      "type": "object",
+      "properties": {
+        "signupsOpen": { "type": "boolean" },
+        "callsEnabled": { "type": "boolean" },
+        "reelsUploadEnabled": { "type": "boolean" },
+        "aiEnabled": { "type": "boolean" },
+        "basicModePolicy": { "type": "string", "enum": ["auto", "force_on"] },
+        "basicModeThresholdMB": { "type": "number" },
+        "maintenanceMode": { "type": "boolean" },
+        "maintenanceMessage": { "type": "string", "maxLength": 400 },
+        "officialChannelNotice": { "type": "string", "maxLength": 400 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["signupsOpen", "callsEnabled", "reelsUploadEnabled", "aiEnabled", "maintenanceMode"]
+    },
+    "Broadcast": {
+      "title": "Broadcast",
+      "description": "Global in-app founder broadcast banner.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "maxLength": 500 },
+        "priority": { "type": "string", "enum": ["info", "update", "urgent"] },
+        "audience": { "type": "string", "enum": ["all", "basic_mode", "verified"] },
+        "active": { "type": "boolean" },
+        "expiresAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "message", "priority", "audience", "active"]
+    },
+    "AdminSecurity": {
+      "title": "AdminSecurity",
+      "description": "Hashed owner lock credentials and session controls (no plaintext).",
+      "type": "object",
+      "properties": {
+        "method": { "type": "string", "enum": ["pin", "password"] },
+        "saltHex": { "type": "string", "maxLength": 128 },
+        "secretHash": { "type": "string", "maxLength": 256 },
+        "autoLockMinutes": { "type": "number" },
+        "sessionVersion": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["method", "saltHex", "secretHash", "autoLockMinutes", "sessionVersion"]
+    },
+    "FounderThread": {
+      "title": "FounderThread",
+      "description": "Direct user-to-Nylora-Founder support thread metadata.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "userName": { "type": "string", "maxLength": 80 },
+        "userHandle": { "type": "string", "maxLength": 40 },
+        "userAvatar": { "type": "string", "maxLength": 2048 },
+        "lastMessageText": { "type": "string", "maxLength": 280 },
+        "lastMessageAt": { "type": "string", "maxLength": 32 },
+        "unreadByFounder": { "type": "number" },
+        "unreadByUser": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName"]
+    },
+    "FounderMessage": {
+      "title": "FounderMessage",
+      "description": "Single message inside a Nylora Founder direct support thread.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "maxLength": 128 },
+        "senderRole": { "type": "string", "enum": ["user", "founder"] },
+        "senderName": { "type": "string", "maxLength": 80 },
+        "text": { "type": "string", "maxLength": 4000 },
+        "imageUrl": { "type": "string", "maxLength": 2048 },
+        "timestamp": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "senderRole", "senderName", "text", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublic" },
+      "description": "Public profile visible to signed-in members (privileged fields locked to founder admin)."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Owner-only PII and safety/follow preferences (also readable by founder admin)."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/Chat" },
+      "description": "Direct, group, and channel conversations scoped to participantIds."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages scoped to parent chat participants."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "Published Reels, carousels, and image posts."
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Comments attached to a published Feed post."
+    },
+    "/statuses/{statusId}": {
+      "schema": { "$ref": "#/entities/Status" },
+      "description": "Timed Status updates with auto-expiry."
+    },
+    "/spaces/{spaceId}": {
+      "schema": { "$ref": "#/entities/Space" },
+      "description": "Live audio and visual Space rooms."
+    },
+    "/calls/{callId}": {
+      "schema": { "$ref": "#/entities/CallSession" },
+      "description": "WebRTC peer-to-peer call signaling."
+    },
+    "/calls/{callId}/candidates/{candidateId}": {
+      "schema": { "$ref": "#/entities/CallCandidate" },
+      "description": "ICE candidates exchanged during a call."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Safety reports submitted by verified users; readable/manageable only by founder admin."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable founder admin action audit log."
+    },
+    "/systemConfig/{docId}": {
+      "schema": { "$ref": "#/entities/SystemConfig" },
+      "description": "Global platform feature toggles managed by founder admin."
+    },
+    "/broadcasts/{broadcastId}": {
+      "schema": { "$ref": "#/entities/Broadcast" },
+      "description": "Global in-app announcement banners."
+    },
+    "/adminSecurity/{docId}": {
+      "schema": { "$ref": "#/entities/AdminSecurity" },
+      "description": "Hashed owner lock credentials and session controls."
+    },
+    "/founderChats/{userId}": {
+      "schema": { "$ref": "#/entities/FounderThread" },
+      "description": "Direct user-to-Nylora-Founder support thread metadata."
+    },
+    "/founderChats/{userId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/FounderMessage" },
+      "description": "Messages between user and Nylora Founder."
+    }
+  }
+}

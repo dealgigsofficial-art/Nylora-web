@@ -1,0 +1,6 @@
+{
+  "name": "Nylora",
+  "description": "Smart luxury social messaging, live spatial rooms, editorial reels, and Gemini AI creative studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
